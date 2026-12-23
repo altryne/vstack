@@ -1,0 +1,5 @@
+interface:
+  display_name: "I'm Back"
+  short_description: "Catch me up since my last message in this thread"
+policy:
+  allow_implicit_invocation: false
