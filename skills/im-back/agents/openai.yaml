@@ -1,5 +1,5 @@
 interface:
   display_name: "I'm Back"
-  short_description: "Catch me up since my last message in this thread"
+  short_description: "Catch me up on the work I may have missed"
 policy:
   allow_implicit_invocation: false
