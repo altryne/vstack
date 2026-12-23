@@ -2,6 +2,50 @@
 
 Agent skills by Alex Volkov.
 
+## Install
+
+Run this in your terminal and choose the skills and agents you want.
+
+```sh
+npx skills add altryne/vstack -g
+```
+
+For a single project, run the command in that project and leave off `-g`.
+
+## How to use
+
+In T3 with Codex, type `$` in the chat box and pick a skill. You can add a request in the same message.
+
+| Skill | When to use it | How it starts |
+| --- | --- | --- |
+| [`$my-cracked-friend`](skills/my-cracked-friend/SKILL.md) | Find a big improvement in what you're working on | You ask |
+| [`$spare-me`](skills/spare-me/SKILL.md) | Keep long tasks worth scrolling through | Automatically or on request |
+| [`$im-back`](skills/im-back/SKILL.md) | Catch up after time away | You ask |
+| [`$empathize`](skills/empathize/SKILL.md) | Make a piece of writing stand on its own | Automatically or on request |
+
+## [My Cracked Friend](skills/my-cracked-friend/SKILL.md)
+
+When you've been going back and forth with an agent and it's squeezing another 2% out of the same approach, try `$my-cracked-friend`.
+
+> Hey, my really cracked engineer friend had a look at what we're doing here and told me there's a 10x improvement hiding in here somewhere and I just can't find it. Can you help?
+>
+> He usually talks about performance, but if I mentioned something specific when asking you this, that's what he was talking about this time.
+
+That's the whole skill. Try it in a thread where the agent already knows what you're working on.
+
+| Type this in chat | What you're asking for |
+| --- | --- |
+| `$my-cracked-friend` | Find a performance win anywhere in the current work. |
+| `$my-cracked-friend in the renderer` | Focus the performance search on the renderer. |
+| `$my-cracked-friend cut our infrastructure bill` | Look for savings. |
+| `$my-cracked-friend make onboarding easier` | Find a simpler way for new users to get started. |
+
+To install just this skill, run
+
+```sh
+npx skills add altryne/vstack -g --skill my-cracked-friend
+```
+
 ## [Spare Me](skills/spare-me/SKILL.md)
 
 Agents can work for 24 hours straight. They still assume you're sitting there reading every update.
@@ -18,7 +62,7 @@ Spare Me can kick in automatically on long tasks. It keeps the discoveries, the 
 
 You pop back into the ticket sales thread, type “check mobile too” and then realize you have no idea what the agent found in the last three hours.
 
-Call `im-back` to catch up on those three hours, even if your last message was 30 seconds ago. Why did we go off on that tangent? What are the other agents doing? Which decisions would you have run by me had I been here?
+Call `$im-back` to catch up on those three hours, even if your last message was 30 seconds ago. Why did we go off on that tangent? What are the other agents doing? Which decisions would you have run by me had I been here?
 
 You decide when to ask for this recap.
 
@@ -38,20 +82,6 @@ You spend an hour with an agent getting a page just right. Then you send someone
 
 That rewrite assumes the date and time were in the brief. If they’re missing, the agent should ask.
 
-## Install
+Try it on a page someone might open directly.
 
-Run this from the root of a local checkout.
-
-```sh
-npx skills add .
-```
-
-Choose the skills, agents, and installation scope when prompted.
-
-### Try Empathize
-
-Agents that support automatic skill selection can pick it up when writing standalone copy. You can also ask for it by name.
-
-> Use empathize on our fellowship FAQ. Imagine a student lands here from a group chat and has never seen the homepage.
-
-The skill applies to the words on the page. It leaves the implementation alone.
+> `$empathize` Review our fellowship FAQ. Imagine a student lands here from a group chat and has never seen the homepage.
