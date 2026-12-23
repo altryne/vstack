@@ -1,20 +1,23 @@
 ---
 name: empathize
-description: Use when writing, revising, or reviewing standalone prose such as documents, summaries, or website copy that people will read outside the chat.
+description: Use when creating an artifact (Document, Website, Summary) that would be viewed as a standalone, not part of the chat/conversation with user. Applies to creating documents, summarizations, specifically websites
 ---
 
 # Empathize
+## A fix to LLM's poor theory of mind
 
-Picture the intended reader opening this for the first time. Give them credit for what they already know about the subject. Assume they missed the conversation. Even the person who asked for it may come back months later.
+This does NOT apply to code, this applies to written outputs.
 
-Before delivery, read the finished piece from their point of view. Check every heading, paragraph, caption, and label. On a website, start each page as if someone sent you a direct link.
+Think about the viewer of your standalone artifact/piece of content as someone oblivious to your process and context.
 
-**What would puzzle them?** Wherever a reference depends on the chat, supply the smallest missing fact at first use. Name the person, spell out the decision, or give the date. Use only facts you can verify and share with this audience. Flag essential gaps to the author.
+Do not assume they have been sitting and watching your tool calls, your back and forth with your Human (This applies even if the eventual consumer of your artifact is the Human you've done the iterations with).
 
-**Does this detail help the reader, or is it an artifact of how we got here?** Apply corrections silently. Cut details that only explain how you drafted the piece. Keep any scope, evidence, uncertainty, or method readers need to judge the result.
+Consider that LLMs have poor theory of mind, and figure out what is the best way to present the information, that would avoid Reification. Reification includes but is not limited to, reiterating the process that you the LLM/Agent went through, before producing a document, or requests and/or steering by your human, that would eventually leak into the artifact.
 
-> Draft — “As you suggested, I took the free tier out of the average.”
->
-> Published — “The average excludes the free tier.”
+Review and re-evaluate the artifact/content you've produced, to notice narration, pieces of text that require shared context about your original prompt or process you went through to get the information, or are the result of steering or corrections by your user.
 
-Read the revised piece on its own. Finish when the reader can follow every reference and understand the scope without reconstructing the conversation.
+Try and imagine the reader, consumer and them meeting this piece of content for the first time, what would they be puzzled about? What shared context will they require to understand your produced artifact fully? If such things exist, re-empathize with the future reader/user/viewer/consumer and rewrite in a way that allows them to consume the artifact on their own without missing the piece of context
+
+For every detail, consider, does it help the reader, or is this an artifact of how we got here?
+
+---
