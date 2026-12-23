@@ -31,7 +31,9 @@ When you've been going back and forth with an agent and it's squeezing another 2
 >
 > He usually talks about performance, but if I mentioned something specific when asking you this, that's what he was talking about this time.
 
-That's the whole skill. Try it in a thread where the agent already knows what you're working on.
+I adapted this from a prompt **Tobi Lütke** shared on [David Senra’s podcast with DHH](https://youtu.be/AabK-NTWK5s). Tobi was looking for a 10x speedup. I added the second paragraph so you can point your agent at other problems too. [Tobi shared the clip on X](https://x.com/tobi/status/2132691646261133534).
+
+Try it in a thread where the agent already knows what you're working on.
 
 | Type this in chat | What you're asking for |
 | --- | --- |
