@@ -10,7 +10,7 @@ Use System One during your own work. Think of Jev as a semantic condition that c
 
 ## Why this changes how you work
 
-Jev 1.16 (`jev-1.16.0`, LTSafe through Dec 2028) costs **$0.042 per million input tokens** standard, with free output, as verified December 28, 2026 (introductory 50% discount of $0.021/M through December 31, 2026 UTC). A 10,000-token request costs about **$0.00042** at standard rates. These are input-cost calculations, not per-judgment prices. State is billed once per request, and each question adds tokens. Independent questions in a request run in parallel. Ask the useful questions together.
+Jev 1.16 (`jev-1.16.0`, supported through December 2028) costs **$0.042 per million input tokens**, with free output, as verified December 28, 2026. A 10,000-token request costs about **$0.00042**. These are input-cost calculations, not per-judgment prices. State is billed once per request, and each question adds tokens. Independent questions in a request run in parallel. Ask the useful questions together.
 
 TypeSafe [reports](https://docs.typesafe.ai/concepts/how-to-build-with-system-one) roughly 100 ms for many queries. The opportunity includes more frequent checks, larger candidate pools, and interactive decisions that would be impractical with repeated reasoning-model calls.
 
@@ -43,7 +43,7 @@ The skill guides behavior after loading; activation depends on the host agent. U
 | One selected alternative | **Choice** | Define options and the selection rule. Include no-match or unknown when appropriate. Several options may be suitable while only one must be selected. |
 | Whether a condition holds | **Noul** | Returns P(yes). Ask one per independently needed property or candidate. Near 0.5 means uncertainty, not medium intensity. |
 | Degree along a dimension | **Score** | Use 2–10 concrete ordered levels. Apply a comparable rubric per item for ranking. The answer is a probability-weighted position on that scale. |
-| Where something is in an image | **Box** | Returns four normalized box edges (`jev-1.14.0`+; requires `TypeSafe-Danger-Zone-Images: true`). |
+| Where something is in an image | **Box** | Returns four normalized box edges (`jev-1.14.0`+; requires `TypeSafe-Danger-Zone-Images: true`). Send image and Box requests with the official SDK; the bundled helpers send text. |
 
 Code builds lists from per-item Nouls or Scores. Choice probabilities compare competing winners rather than independent inclusion. Choice can also shortlist candidates when followed by relevance and coverage checks.
 
@@ -63,7 +63,9 @@ Use an available TypeSafe tool or the project's official SDK. For assistants wit
 
 Resolve scripts from this skill's directory and run them from the task directory. Use `--help` for current options and `--dry-run` on the command-line helpers for local preparation without a key or network. Keep application integrations in their existing stack; the official Python SDK also needs no npm.
 
-Reuse task or session authorization for external inference, data, and spending. The user need not name Jev for each eligible step. Installation or a key alone does not establish authorization; resolve a missing boundary once and continue local work meanwhile. Read credentials only from the environment or specified project env file, keep their values out of output, and keep credentials and unrelated private data out of request state.
+Reuse task or session authorization for external inference, data, and spending. The user need not name Jev for each eligible step. Installation or a key alone does not establish authorization; resolve a missing boundary once and continue local work meanwhile. Read credentials only from the environment, the specified project env file, or `~/.config/jevify/.env`. Keep their values out of output, and keep credentials and unrelated private data out of request state.
+
+Jev is the default model. The helpers can send the same Choice, Noul, and Score questions to another decision model through OpenRouter with `--model`, and can name fallback models that answer when the first model returns nothing. A fallback model sends the request state to another vendor, so use the models the user named or set in `JEVIFY_FALLBACK_MODELS`. Read [Other decision models and fallbacks](references/running-jev.md#other-decision-models-and-fallbacks) before running one.
 
 ## References for the task at hand
 
@@ -72,5 +74,3 @@ Live TypeSafe docs are authoritative. Reuse current docs already in context, or 
 For requested benchmarks, performance investigations, or formal evaluations, use [evaluation.md](references/evaluation.md). Keep that process out of ordinary execution. Check source evidence and resulting behavior as part of completing the actual task. For open-ended discovery where external examples could change the design, use [community-discoveries.md](references/community-discoveries.md) and [research-protocol.md](references/research-protocol.md). Known execution tasks can proceed without a community research pass.
 
 [TypeSafe's official skill](https://github.com/typesafe-ai/skills/blob/main/skills/typesafe-ai/SKILL.md) covers building, composition, question design, and verification. Jevify adds using System One during the agent's own work, executable helpers, and proactive product opportunities. Both skills can be used independently.
-
-Local setup: The bundled client checks the environment, then the project .env, then ~/.config/jevify/.env for TYPESAFE_API_KEY. Use the client directly. Never display key values.

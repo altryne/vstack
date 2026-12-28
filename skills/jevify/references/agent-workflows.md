@@ -22,7 +22,7 @@ python3 "$JEVIFY_DIR/scripts/scan.py" report.txt \
   --output migration-scan.json --top 8
 ```
 
-The first command reads and sizes locally with no key or network. The second sends text and the query to TypeSafe using the task's `TYPESAFE_API_KEY`, or its `.env`. Use `--env-file` for a different project env file. The live command writes a new report and refuses to overwrite an existing file. Use task-local, untracked output paths for private work.
+The first command reads and sizes locally with no key or network. The second sends text and the query to TypeSafe using the task's `TYPESAFE_API_KEY`, or its `.env`. With only `OPENROUTER_API_KEY`, or with `--model` and `--fallback-model`, it sends them through OpenRouter; see [Running Jev](running-jev.md#other-decision-models-and-fallbacks). Use `--env-file` for a different project env file. The live command writes a new report and refuses to overwrite an existing file. Use task-local, untracked output paths for private work.
 
 The helper uses one evidence-usefulness Score per unit, with the same four levels across units. Multiple Scores run over shared state in each request. It splits text into overlapping windows, retains character offsets, saves all judgments, and prints only a shortlist. It does not summarize the document, guarantee section boundaries, or decide which evidence is safe to ignore. For structured documents, prepare heading-aware JSONL records with enough context in each `text` field.
 
