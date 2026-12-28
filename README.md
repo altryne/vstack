@@ -22,6 +22,7 @@ In T3 with Codex, type `$` in the chat box and pick a skill. You can add a reque
 | [`$spare-me`](skills/spare-me/SKILL.md) | Keep long tasks worth scrolling through | Automatically or on request |
 | [`$im-back`](skills/im-back/SKILL.md) | Catch up after time away | You ask |
 | [`$empathize`](skills/empathize/SKILL.md) | Make a piece of writing stand on its own | Automatically or on request |
+| [`$jevify`](skills/jevify/SKILL.md) | Hand bulk reading to a fast, cheap decision model | Automatically or on request |
 
 ## [My Cracked Friend](skills/my-cracked-friend/SKILL.md)
 
@@ -87,3 +88,30 @@ That rewrite assumes the date and time were in the brief. If they’re missing, 
 Try it on a page someone might open directly.
 
 > `$empathize` Review our fellowship FAQ. Imagine a student lands here from a group chat and has never seen the homepage.
+
+## [Jevify](skills/jevify/SKILL.md)
+
+You ask an agent which of your 2,000 support tickets mention a refund. It reads all 2,000 with the most expensive model you pay for.
+
+Jevify hands that first pass to [Jev](https://docs.typesafe.ai), a decision model from TypeSafe that answers yes or no, picks an option or gives a score. It costs $0.042 per million input tokens. A script scores every ticket, the agent reads the few that matter, and you get your answer.
+
+Jevify can kick in on its own when a task means sifting a big file or a huge tool result. You can also ask for it.
+
+| Type this in chat | What you're asking for |
+| --- | --- |
+| `$jevify find the refund complaints in tickets.jsonl` | Scan the file with Jev, then read only what matched. |
+| `$jevify this codebase` | Find where your product could use fast, cheap judgments. |
+
+Live runs need a `TYPESAFE_API_KEY` or an `OPENROUTER_API_KEY`. Jev is the default. With an OpenRouter key you can swap in another decision model, or name fallbacks for when Jev doesn't answer.
+
+```sh
+export JEVIFY_FALLBACK_MODELS=liquid/d1.3
+```
+
+The [Jevify readme](skills/jevify/README.md) covers setup, question design and examples.
+
+To install just this skill, run
+
+```sh
+npx skills add altryne/vstack -g --skill jevify
+```
