@@ -126,6 +126,33 @@ class ScanTests(unittest.TestCase):
             client.assert_not_called()
             self.assertEqual(report.read_bytes(), before)
 
+    def test_a_scan_answered_by_two_models_says_so_and_names_the_model_of_each_result(self):
+        with tempfile.TemporaryDirectory() as directory:
+            source, report = Path(directory) / "records.jsonl", Path(directory) / "report.json"
+            source.write_text("\n".join(json.dumps({"text": f"record {i} " + "evidence " * 100}) for i in range(20)))
+
+            def fake_answers(bodies, concurrency):
+                return [{"model": scan.DEFAULT_MODEL if index else "liquid/d1.3", "usage": {"input_tokens": 50},
+                         "answers": {uid: {"type": "score", "score": 2} for uid in body["questions"]}}
+                        for index, body in enumerate(bodies)]
+
+            stdout = io.StringIO()
+            argv = ["scan.py", str(source), "--query", "query", "--output", str(report), "--fallback-model", "liquid/d1.3"]
+            with patch.object(sys, "argv", argv), patch.object(scan, "JevClient") as client, \
+                    contextlib.redirect_stdout(stdout):
+                client.return_value.ask_many.side_effect = fake_answers
+                scan.main()
+            self.assertEqual(client.call_args[1]["fallback_models"], ["liquid/d1.3"])
+            summary, saved = json.loads(stdout.getvalue()), json.loads(report.read_text())
+            self.assertEqual(summary["resolved_models"], sorted([scan.DEFAULT_MODEL, "liquid/d1.3"]))
+            self.assertIn("mixed_models_note", summary)
+            self.assertEqual({row["model"] for row in saved["results"]}, {scan.DEFAULT_MODEL, "liquid/d1.3"})
+
+    def test_jev_answering_from_two_hosts_is_one_model(self):
+        self.assertEqual({scan.same_model(name) for name in ("jev-1.16.0", "typesafe/jev-1.16-20261216")},
+                         {"typesafe/jev-1.16"})
+        self.assertNotEqual(scan.same_model("jev-1.14.0"), scan.same_model("typesafe/jev-1.16-20261216"))
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Send TypeSafe System One request bodies and print answers, token usage and cost.
+"""Send System One request bodies to Jev or another decision model and print answers, token usage and cost.
 
 Standard library only. The input file is a JSON object mapping a name to a native
 request body ({"model", "state", "questions"}), like assets/example-requests.json.
@@ -8,12 +8,15 @@ request body ({"model", "state", "questions"}), like assets/example-requests.jso
     TYPESAFE_API_KEY=... python scripts/run_cases.py      # run the bundled examples
     TYPESAFE_API_KEY=... python scripts/run_cases.py my-requests.json --only support_triage
     python scripts/run_cases.py big-batch.json --env-file .env --concurrency 16
+    python scripts/run_cases.py --model liquid/d1.3       # the same requests on another decision model
+    python scripts/run_cases.py --fallback-model liquid/d1.3   # asked only when Jev returns no answers
 
-The key comes from TYPESAFE_API_KEY, or from a TYPESAFE_API_KEY= line in --env-file (default .env).
-Create one at https://console.typesafe.ai/settings/keys. Requests run concurrently through
-jev_client.py, which is also the piece to reuse in application code.
+The key comes from TYPESAFE_API_KEY or OPENROUTER_API_KEY: exported, in --env-file (default .env), or in
+~/.config/jevify/.env. Create a TypeSafe key at https://console.typesafe.ai/settings/keys. Models other
+than Jev need the OpenRouter key. Requests run concurrently through jev_client.py, which is also the
+piece to reuse in application code.
 
-A live run bills the account and sends each request's state to TypeSafe.
+A live run bills the account and sends each request's state to the provider of every model it asks.
 Check https://docs.typesafe.ai/api and https://docs.typesafe.ai/models before
 relying on the endpoint, limits or price below.
 """
@@ -25,7 +28,7 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from jev_client import JevClient, MissingKey  # noqa: E402
+from jev_client import DEFAULT_MODEL, JevClient, MissingKey  # noqa: E402
 
 USD_PER_MILLION_INPUT_TOKENS = 0.042  # jev-1.16.0 standard rate (verified 2026-12-28; 50% promo through 2026-12-31 UTC)
 TOTAL_TOKEN_LIMIT = 64_000            # state plus all questions
@@ -62,15 +65,20 @@ def estimate_tokens(body):
 
 
 def describe(answer):
+    """One line per answer. Models other than Jev may leave out `confidence` and `probabilities`."""
     kind = answer.get("type")
+    confidence = answer.get("confidence")
+    sure = f" (confidence {confidence:.2f})" if isinstance(confidence, (int, float)) else ""
     if kind == "noul":
         return f"P(yes)={answer['noul']:.3f}"
     if kind == "choice":
-        ranked = sorted(answer["probabilities"].items(), key=lambda item: -item[1])[:3]
-        top = ", ".join(f"{option}={p:.2f}" for option, p in ranked)
-        return f"{answer['choice']} (confidence {answer['confidence']:.2f}; {top})"
+        ranked = sorted((answer.get("probabilities") or {}).items(), key=lambda item: -item[1])[:3]
+        top = "; " + ", ".join(f"{option}={p:.2f}" for option, p in ranked) if ranked else ""
+        return f"{answer['choice']}{sure}{top}"
     if kind == "score":
-        return f"{answer['score']:.2f} (confidence {answer['confidence']:.2f})"
+        return f"{answer['score']:.2f}{sure}"
+    if kind == "refusal":
+        return "refused (not judged)"
     return json.dumps(answer)
 
 
@@ -82,7 +90,11 @@ def main():
     parser.add_argument("--json", action="store_true", help="print raw responses as JSON")
     parser.add_argument("--timeout", type=float, default=30.0)
     parser.add_argument("--concurrency", type=int, default=8, help="requests in flight at once")
-    parser.add_argument("--env-file", default=".env", help="file to read TYPESAFE_API_KEY from when it is not exported")
+    parser.add_argument("--env-file", default=".env", help="file to read API keys from when they are not exported")
+    parser.add_argument("--model", help="send every request to this model instead of the one in the file")
+    parser.add_argument("--fallback-model", action="append", metavar="MODEL",
+                        help="asked when a request's model returns no answers (repeatable; "
+                             "default: JEVIFY_FALLBACK_MODELS)")
     parser.add_argument("--retries", type=int, default=3)
     args = parser.parse_args()
 
@@ -92,6 +104,8 @@ def main():
         if missing:
             raise SystemExit(f"not in {args.file.name}: {', '.join(sorted(missing))}")
         requests = {name: requests[name] for name in args.only}
+    if args.model:
+        requests = {name: {**body, "model": args.model} for name, body in requests.items()}
 
     problems = [p for name, body in requests.items() for p in validate(name, body)]
     if problems:
@@ -103,11 +117,14 @@ def main():
             flag = " OVER LIMIT" if total > TOTAL_TOKEN_LIMIT or single > SINGLE_TOKEN_LIMIT else ""
             print(f"{name}: {len(body['questions'])} questions, ~{total} tokens "
                   f"(~{single} state + longest question), ~${total * USD_PER_MILLION_INPUT_TOKENS / 1e6:.7f}{flag}")
-        print("Shapes are valid. Token counts are character-based estimates; a live run reports real usage.")
+        print("Shapes are valid. Token counts are character-based estimates and dollars use Jev's price and limits; "
+              "a live run reports real usage.")
         return
 
     try:
-        client = JevClient(timeout=args.timeout, retries=args.retries, env_files=(args.env_file,))
+        client = JevClient(model=args.model or next((body["model"] for body in requests.values()), DEFAULT_MODEL),
+                           fallback_models=args.fallback_model,
+                           timeout=args.timeout, retries=args.retries, env_files=(args.env_file,))
     except MissingKey as error:
         raise SystemExit(f"{error}\nUse --dry-run to validate and size requests without a key.")
 
@@ -129,17 +146,18 @@ def main():
             print(f"\n{name}  [{response.get('model')}  {response['seconds'] * 1000:.0f} ms  {tokens} input tokens]")
             for qid, answer in response.get("answers", {}).items():
                 print(f"  {qid}: {describe(answer)}")
-        if response.get("missing"):
+        refused = [qid for qid, answer in response.get("answers", {}).items() if answer.get("type") == "refusal"]
+        if response.get("missing") or refused:
             failures += 1
             if not args.json:
-                print(f"  not judged: {', '.join(response['missing'])}")
+                print(f"  not judged: {', '.join([*response.get('missing', []), *refused])}")
     if args.json:
         json.dump(raw, sys.stdout, indent=2)
         print()
     else:
         print(f"\nTotal: {len(names)} requests in {wall:.2f} s wall at concurrency {args.concurrency}, {failures} failed, "
               f"{total_tokens} input tokens, ~${total_tokens * USD_PER_MILLION_INPUT_TOKENS / 1e6:.7f} "
-              f"at ${USD_PER_MILLION_INPUT_TOKENS}/M. Timing includes network from this machine.")
+              f"at Jev's ${USD_PER_MILLION_INPUT_TOKENS}/M. Timing includes network from this machine.")
     if failures:
         raise SystemExit(1)
 

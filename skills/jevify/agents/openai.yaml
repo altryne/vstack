@@ -1,0 +1,3 @@
+interface:
+  display_name: "Jevify"
+  short_description: "Hand bulk reading and repeated judgments to a decision model"

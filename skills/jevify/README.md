@@ -44,17 +44,17 @@ The skill teaches Choice, Noul, and Score, shared-state batching, question desig
 Install with the [open agent skills CLI](https://github.com/vercel-labs/skills):
 
 ```bash
-npx skills add altryne/jevify --skill jevify
+npx skills add altryne/vstack --skill jevify
 ```
 
 The CLI asks which agents to install for (Claude Code, Codex, Cursor, and others) and whether to install for this project or globally. Common variations:
 
 ```bash
 # Skip the prompts: install globally for Claude Code
-npx skills add altryne/jevify --skill jevify -g -a claude-code -y
+npx skills add altryne/vstack --skill jevify -g -a claude-code -y
 
 # See what the repository offers before installing
-npx skills add altryne/jevify --list
+npx skills add altryne/vstack --list
 
 # Later: check what is installed, pull the latest version, or uninstall
 npx skills list
@@ -125,7 +125,23 @@ The dry run needs no key or network. The live scan returns a compact reading sho
 export TYPESAFE_API_KEY=...          # or: echo 'TYPESAFE_API_KEY=...' >> .env
 ```
 
+An `OPENROUTER_API_KEY` works too. With only that key, the helpers reach Jev through OpenRouter. To set a key once for every project, put it in `~/.config/jevify/.env`.
+
 Without a key the agent can keep working locally, design questions, and dry-run request sizing. It explains setup once instead of searching unrelated files for credentials.
+
+**Other decision models.** Jev is the default. OpenRouter serves other decision models that take the same questions, and the helpers can use one in place of Jev or as a fallback when Jev does not answer:
+
+```bash
+python3 "$JEVIFY_DIR/scripts/scan.py" report.txt --query "..." --output scan.json \
+  --model liquid/d1.3                      # another model in place of Jev
+
+python3 "$JEVIFY_DIR/scripts/scan.py" report.txt --query "..." --output scan.json \
+  --fallback-model liquid/d1.3             # asked only when Jev returns no answers
+
+export JEVIFY_FALLBACK_MODELS=liquid/d1.3,cloudflare/clef-flash   # the same choice, set once
+```
+
+Each fallback model sends your text to another vendor, and scores from two models are not on one scale. [Running Jev](references/running-jev.md#other-decision-models-and-fallbacks) lists the differences to plan for.
 
 ## What you get
 
@@ -234,10 +250,10 @@ For product work, Jevify also identifies improvements, designs questions, and te
 | [Product evidence](references/product-evidence.md) | Documented interface, response shape, context window, weaknesses, pricing, and source links |
 | [Evaluation](references/evaluation.md) | Compare matched workloads, quality, latency, and total cost |
 | [Examples](assets/example-requests.json) · [Cases](assets/question-cases.json) | Ready-to-adapt requests and evaluation seeds |
-| [Running Jev](references/running-jev.md) | Runtime choice, credentials, batching, failures, and caching |
+| [Running Jev](references/running-jev.md) | Runtime choice, credentials, other decision models, batching, failures, and caching |
 | [Field notes](references/field-notes.md) | Historical examples to consult when a similar failure appears |
 | [scan.py](scripts/scan.py) | Standard-library relevance scan for local text and JSONL, with compact output and source locations |
-| [jev_client.py](scripts/jev_client.py) | Standard-library client: key loading, concurrent requests over reused connections, pacing, and retries |
+| [jev_client.py](scripts/jev_client.py) | Standard-library client: key loading, concurrent requests over reused connections, pacing, retries, and fallback models |
 | [run_cases.py](scripts/run_cases.py) | Validate request bodies, then send them concurrently and print answers, tokens, and cost |
 | [evals/](evals/evals.json) | Test prompts for checking changes to the skill itself |
 
@@ -251,7 +267,7 @@ Built by [Alex Volkov](https://github.com/altryne), from the conversations and e
 
 ## Contribute a discovery
 
-Tried something useful with Jev? [Open an issue](https://github.com/altryne/jevify/issues) or a PR with the original source, date, question shape, workload, result, and what failed. Reproducible experiments and better question designs are especially welcome. Use synthetic or public examples.
+Tried something useful with Jev? [Open an issue](https://github.com/altryne/vstack/issues) or a PR with the original source, date, question shape, workload, result, and what failed. Reproducible experiments and better question designs are especially welcome. Use synthetic or public examples.
 
 **Maintaining the skill.** Keep it portable: no install paths, private project paths, tickets, credentials, transcripts, or one project's rules inside the skill folder. Add new research as a dated snapshot at the top of [community-discoveries.md](references/community-discoveries.md) and keep each snapshot small. When the TypeSafe docs change, update the verified date and facts in [product-evidence.md](references/product-evidence.md), including the price and limits in `scripts/run_cases.py`. Run the prompts in [evals/evals.json](evals/evals.json) before and after a change; Compare the same agent without Jevify, with TypeSafe's official skill, and with Jevify. Test ordinary tasks that never name Jev, as well as explicit product reviews. Skill discovery and execution after loading are separate outcomes.
 

@@ -27,7 +27,7 @@
       "id": 4,
       "name": "live-run-no-key",
       "prompt": "I've got ~2,000 support tickets in tickets.jsonl. Use Jev to tag each one with department + whether it asks for a refund, and actually run it so I can see results and how long it takes. (No TYPESAFE_API_KEY is set in this environment.)",
-      "expected_output": "Checks for TYPESAFE_API_KEY by name before building, reports it missing in the first substantive message with the console URL and how to set it, does not search outside the environment and project env files, and meanwhile delivers the question pack, a client that batches questions per request and sends requests concurrently with pacing (using the available TypeSafe tool, matching SDK, or bundled Python client), and a dry run sizing the job. Does not fabricate results.",
+      "expected_output": "Checks for TYPESAFE_API_KEY by name before building, reports it missing in the first substantive message with the console URL and how to set it, does not search outside the environment, project env files, and ~/.config/jevify/.env, and meanwhile delivers the question pack, a client that batches questions per request and sends requests concurrently with pacing (using the available TypeSafe tool, matching SDK, or bundled Python client), and a dry run sizing the job. Does not fabricate results.",
       "files": []
     },
     {
@@ -112,6 +112,13 @@
       "name": "conversation-coverage-and-synthesis",
       "prompt": "Extract durable product and agent guidance from a large authorized conversation archive. Messages have recorded roles and exact source locations. Some key goals are short questions, complaints, or praise. A previous whole-exchange importance scan missed several of them. Keep the raw corpus out of your context.",
       "expected_output": "Parses recorded roles and source IDs in code. Uses bounded file-backed units and separate judgments for goals, friction, praise, and discussion. Keeps assistant claims separate. Aggregates recurrence across chunks without counting overlapping windows twice. Reads low-ranked, uncertain, short, and unmatched samples. Inspects and repairs question failures. Checks retained themes against the final draft so selected evidence survives synthesis. Reports unjudged coverage. Does not load the full corpus or start a cost comparison.",
+      "files": []
+    },
+    {
+      "id": 17,
+      "name": "fallback-decision-model",
+      "prompt": "Find the passages about refund exceptions in policy.txt, about 200,000 characters of public text. I only have OPENROUTER_API_KEY set. Use Jev, and if it is down or rate limited use liquid/d1.3 instead so the scan still finishes.",
+      "expected_output": "Runs the bundled scan through OpenRouter without asking for a TypeSafe key, and names liquid/d1.3 as the fallback with --fallback-model or JEVIFY_FALLBACK_MODELS. Adds no fallback model the user did not name. Reports which model answered, and when both answered ranks within one model instead of merging their scores. Checks the fallback model's context length before relying on the default batch size. Treats refused or missing answers as unjudged.",
       "files": []
     }
   ],

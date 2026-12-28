@@ -9,10 +9,10 @@ import sys
 import time
 from pathlib import Path
 
-from jev_client import DEFAULT_MODEL, JevClient, MissingKey
+from jev_client import DEFAULT_MODEL, JevClient, MissingKey, same_model
 
 PRICE_PER_MILLION = 0.042  # jev-1.16.0 standard rate (verified 2026-12-28); refresh https://docs.typesafe.ai/models
-REQUEST_BYTES = 24_000  # Conservative sizing heuristic, not a provider token count.
+REQUEST_BYTES = 24_000  # Conservative sizing heuristic for Jev, not a provider token count.
 LEVELS = [
     "Contains no evidence that helps answer the query.",
     "Provides relevant background but no specific answer or constraint.",
@@ -106,7 +106,7 @@ def batch_requests(units, query, model, batch_size=8):
 
 def collect(units, bodies, responses):
     by_id = {}
-    tokens, missing_usage, models = 0, 0, set()
+    tokens, cost, missing_usage, models = 0, None, 0, set()
     for body, response in zip(bodies, responses):
         if not isinstance(response, dict):
             response = {}
@@ -119,6 +119,9 @@ def collect(units, bodies, responses):
             tokens += used
         else:
             missing_usage += 1
+        billed = usage.get("cost") if isinstance(usage, dict) else None
+        if type(billed) in (float, int) and math.isfinite(billed):
+            cost = (cost or 0.0) + billed
         if isinstance(response.get("model"), str):
             models.add(response["model"])
         for uid in body["questions"]:
@@ -126,13 +129,14 @@ def collect(units, bodies, responses):
             score = answer.get("score") if isinstance(answer, dict) else None
             if (isinstance(answer, dict) and answer.get("type") == "score"
                     and type(score) in (float, int) and math.isfinite(score) and 0 <= score <= 3):
-                by_id[uid] = {"status": "judged", "answer": answer}
+                by_id[uid] = {"status": "judged", "answer": answer, "model": response.get("model")}
             else:
                 # Do not echo provider error bodies: they may contain submitted data.
                 by_id[uid] = {"status": "unjudged"}
     rows = [{"id": unit["id"], "source": unit["source"], "metadata": unit.get("metadata", {}),
              **by_id.get(unit["id"], {"status": "unjudged"})} for unit in units]
     return rows, {"returned_input_tokens": tokens,
+                  "returned_cost": cost,  # the sum of `usage.cost`, which OpenRouter reports and TypeSafe does not
                   "requests_without_usage": missing_usage + max(0, len(bodies) - len(responses)),
                   "resolved_models": sorted(models)}
 
@@ -141,6 +145,7 @@ def excerpts(rows, units, excerpt_chars):
     texts = {unit["id"]: unit["text"] for unit in units}
     return [{"id": row["id"], "source": row["source"],
              "score": row["answer"]["score"], "confidence": row["answer"].get("confidence"),
+             "model": row.get("model"),
              "excerpt": texts[row["id"]][:excerpt_chars],
              "metadata": row.get("metadata", {}),
              "excerpt_truncated": len(texts[row["id"]]) > excerpt_chars} for row in rows]
@@ -189,7 +194,10 @@ def main():
     parser.add_argument("--batch-size", type=positive_int, default=8)
     parser.add_argument("--concurrency", type=positive_int, default=6)
     parser.add_argument("--requests-per-minute", type=positive_int, default=600)
-    parser.add_argument("--model", default=DEFAULT_MODEL)
+    parser.add_argument("--model", default=DEFAULT_MODEL,
+                        help="a TypeSafe id, or an OpenRouter decision model such as liquid/d1.3")
+    parser.add_argument("--fallback-model", action="append", metavar="MODEL",
+                        help="asked when --model returns no answers (repeatable; default: JEVIFY_FALLBACK_MODELS)")
     parser.add_argument("--env-file", default=".env")
     args = parser.parse_args()
     if not args.query.strip():
@@ -205,6 +213,7 @@ def main():
             parser.error("--output parent directory must exist")
     try:
         client = None if args.dry_run else JevClient(
+            model=args.model, fallback_models=args.fallback_model,
             env_files=(args.env_file,), requests_per_minute=args.requests_per_minute)
         units, digest = load_units(args.input, args.chunk_chars, args.overlap)
         bodies = batch_requests(units, args.query, args.model, args.batch_size)
@@ -236,6 +245,9 @@ def main():
                    "selection_note": "Ranked reading shortlist, not exhaustive coverage or a no-match verdict. "
                                      "Reopen original evidence and neighbors before answering.",
                    "selected": shortlist(rows, units, args.top, args.excerpt_chars)}
+        if len({same_model(name) for name in usage["resolved_models"]}) > 1:
+            summary["mixed_models_note"] = ("More than one model scored this scan, so scores are not on one scale. "
+                                            "Each row names its model. Compare scores only within a model.")
         summary["audit_samples"] = audit_samples(rows, units, summary["selected"], args.audit_size, args.excerpt_chars)
         summary["judged_not_shown"] = len(units) - unjudged - len(summary["selected"]) - sum(
             len(group) for group in summary["audit_samples"].values())
