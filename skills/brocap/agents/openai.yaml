@@ -1,0 +1,5 @@
+interface:
+  display_name: "Brocap"
+  short_description: "Give me the whole story of this thread, straight"
+policy:
+  allow_implicit_invocation: false

@@ -16,15 +16,17 @@ Say I asked you to figure out why people stopped buying tickets to my event. You
 
 I want to hear about those 3 hours.
 
-Start with one sentence that reminds me what I asked you to do and tells me where we're at. If timestamps are available, say how much time the recap covers.
+Open with the overall objective of this thread as it stands now. If it shifted since we started, note each shift: what it was before, when it changed and why. Then tell me where we're at on it. If timestamps are available, say how much time the recap covers.
 
-> The big finding from 3 hours of investigating the drop in ticket sales is that our newsletter links to last year's sold-out event.
+> We're still figuring out why ticket sales dropped. The big finding from 3 hours of investigating is that our newsletter links to last year's sold-out event.
 >
 > This year's page still has 40 tickets available. I checked that buyers can get to checkout on desktop. I'm checking mobile now.
 
-What actually happened in that time? What did you finish, what's still going on and is anything waiting on me? If something needs my attention right now, put it right after the opening sentence.
+If something needs my attention right now, put it right after the opening.
 
-If we went off on a tangent because of something I said, remind me what I said that sent us there, where that took us and how it relates to the original task.
+What actually happened in that time? What did you finish and what's still going on?
+
+If we went off on a tangent because of something I said, remind me what I said that sent us there, where that took us and how it relates to the objective.
 
 If you spun up subagents, check on them. Give me a line per agent on what you sent them off to do, what they found and whether they're done, still working or stuck.
 

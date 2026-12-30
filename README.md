@@ -23,6 +23,7 @@ In T3 with Codex, type `$` in the chat box and pick a skill. You can add a reque
 | [`$im-back`](skills/im-back/SKILL.md) | Catch up after time away | You ask |
 | [`$empathize`](skills/empathize/SKILL.md) | Make a piece of writing stand on its own | Automatically or on request |
 | [`$jevify`](skills/jevify/SKILL.md) | Hand bulk reading to a fast, cheap decision model | Automatically or on request |
+| [`$brocap`](skills/brocap/SKILL.md) | Get the whole story of a long thread | You ask |
 
 ## [My Cracked Friend](skills/my-cracked-friend/SKILL.md)
 
@@ -65,7 +66,7 @@ Spare Me can kick in automatically on long tasks. It keeps the discoveries, the 
 
 You pop back into the ticket sales thread, type “check mobile too” and then realize you have no idea what the agent found in the last three hours.
 
-Call `$im-back` to catch up on those three hours, even if your last message was 30 seconds ago. Why did we go off on that tangent? What are the other agents doing? Which decisions would you have run by me had I been here?
+Call `$im-back` to catch up on those three hours, even if your last message was 30 seconds ago. What are we working toward now? Why did we go off on that tangent? What are the other agents doing? Which decisions would you have run by me had I been here?
 
 You decide when to ask for this recap.
 
@@ -114,4 +115,26 @@ To install just this skill, run
 
 ```sh
 npx skills add altryne/vstack -g --skill jevify
+```
+
+## [Brocap](skills/brocap/SKILL.md)
+
+Sometimes a thread has been running for days, changed direction twice and compacted three times. You don't just want the last hour. You want the whole story, straight.
+
+**Brocap** builds on [I'm Back](skills/im-back/SKILL.md) (with its framing rules built in, stretched to the full thread) and uses [Jevify](skills/jevify/SKILL.md) to sift long or compacted history before pulling it into context. It extracts exact Linear and GitHub links in code, checks whether claimed deliveries actually landed and walks through:
+
+- The bottom line and anything waiting on you right now
+- Original intent, diversions and tangents
+- Big items, verified deliveries and what's still missing
+- Calls the agent made for you and what every subagent did
+- Wins and misses: credit for what went well and accountability for what didn't
+
+It reads like one person catching up another, in plain language (and matches a `$bro` skill if you use one).
+
+Brocap needs `jevify` installed alongside it to sift long threads, along with `TYPESAFE_API_KEY` or `OPENROUTER_API_KEY`. Short threads already in context are read directly without a scan. If `jevify` or a key is missing, Brocap reads user turns and link-bearing chunks from the exported file and notes the reduced coverage.
+
+Install the full collection with `npx skills add altryne/vstack -g`, or pick just Brocap:
+
+```sh
+npx skills add altryne/vstack -g --skill brocap
 ```
