@@ -65,7 +65,7 @@ Spare Me can kick in automatically on long tasks. It keeps the discoveries, the 
 
 You pop back into the ticket sales thread, type “check mobile too” and then realize you have no idea what the agent found in the last three hours.
 
-Call `$im-back` to catch up on those three hours, even if your last message was 30 seconds ago. Why did we go off on that tangent? What are the other agents doing? Which decisions would you have run by me had I been here?
+Call `$im-back` to catch up on those three hours, even if your last message was 30 seconds ago. What are we working toward now? Why did we go off on that tangent? What are the other agents doing? Which decisions would you have run by me had I been here?
 
 You decide when to ask for this recap.
 
